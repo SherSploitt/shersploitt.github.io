@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SherSploitt coming soon</title>
+<meta name="claude:search" content="A dark, star-themed coming soon page for SherSploitt with drifting stars and shooting stars. It shows the planned release date and a live stopwatch counting up how long the team has been working. Similar to a product teaser or launch countdown page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* One night-sky world: black field, pale blue-white stars, a single icy accent. Centered stack over a full-screen canvas. */
+:root{--bg:#02030a;--ink:#eef3ff;--dim:#8a93ad;--line:#1a2036;--accent:#8fb8ff;--display:"Syne",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 50% 42%,rgba(60,90,170,.18),transparent 70%)}
+main{position:relative;z-index:1;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:56px 16px;text-align:center}
+.brand{font-family:var(--display);font-weight:800;letter-spacing:.34em;text-transform:uppercase;font-size:14px;color:var(--accent);margin:0}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,76px);line-height:1.04;margin:0;max-width:16ch;text-wrap:balance;text-shadow:0 2px 40px rgba(0,0,0,.8)}
+.sub{margin:0;color:var(--dim);font-size:17px;max-width:44ch;line-height:1.55}
+</style>
+<div class="glow"></div>
+<main>
+  <p class="brand">SherSploitt</p>
+  <h1>How long we've been working</h1>
+
+  <section class="watch" aria-label="Time spent working">
+    <div class="timer" id="timer" role="timer">
+      <div class="cell"><span class="num" id="d">00</span><span class="lab">days</span></div>
+      <span class="colon">:</span>
+      <div class="cell"><span class="num" id="h">00</span><span class="lab">hours</span></div>
+      <span class="colon">:</span>
+      <div class="cell"><span class="num" id="m">00</span><span class="lab">minutes</span></div>
+      <span class="colon">:</span>
+      <div class="cell"><span class="num" id="s">00</span><span class="lab">seconds</span></div>
+    </div>
+  </section>
+  <style>
+  .timer{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,1.6vw,14px)}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+  .num{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;font-size:clamp(34px,9.5vw,92px);line-height:1;padding:.16em .2em;border:1px solid var(--line);border-radius:14px;background:rgba(8,11,26,.72);box-shadow:0 0 40px rgba(110,150,255,.10),inset 0 1px 0 rgba(255,255,255,.04)}
+  .lab{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .colon{font-family:var(--mono);font-size:clamp(26px,7vw,64px);line-height:1;padding-top:.28em;color:var(--line)}
+  </style>
+
+  <section class="release" aria-label="Expected release">
+    <p class="rl">Expected release</p>
+    <p class="rd" id="release-date">February 10, 2027</p>
+    <p class="to-go" id="to-go"></p>
+  </section>
+  <style>
+  .release{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .rl{margin:0;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim)}
+  .rd{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(24px,4.4vw,40px)}
+  .to-go{margin:0;color:var(--accent);font-size:15px;min-height:1.4em}
+  </style>
+
+  <p class="sub">Something new is on the way. Every second here is time spent on it.</p>
+</main>
+
+<script>
+// ---- Edit these two lines ----
+// START: when work began (the stopwatch counts up from here). Placeholder: the day the first CI build ran.
+var START = new Date("2026-12-17T17:11:00-05:00");
+// RELEASE: expected release day, local midnight.
+var RELEASE = new Date(2027, 1, 10);
+// ------------------------------
+
+var pad = function (n) { return String(n).padStart(2, "0"); };
+var el = function (id) { return document.getElementById(id); };
+
+function tick() {
+  var diff = Math.max(0, Date.now() - START.getTime());
+  var total = Math.floor(diff / 1000);
+  var days = Math.floor(total / 86400);
+  el("d").textContent = days < 100 ? pad(days) : String(days);
+  el("h").textContent = pad(Math.floor(total % 86400 / 3600));
+  el("m").textContent = pad(Math.floor(total % 3600 / 60));
+  el("s").textContent = pad(total % 60);
+
+  var left = Math.ceil((RELEASE.getTime() - Date.now()) / 86400000);
+  el("to-go").textContent = left > 1 ? left + " days to go" : left === 1 ? "1 day to go" : left === 0 ? "Launching today" : "";
+}
+tick();
+setInterval(tick, 250);
+
+// ---- Night sky: twinkling stars plus shooting stars (same streak style as the in-game welcome fade) ----
+(function () {
+  var canvas = el("sky"), ctx = canvas.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = 0, H = 0, dpr = 1, stars = [], meteors = [];
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(Math.min(220, W * H / 7000));
+    stars = [];
+    for (var i = 0; i < count; i++) {
+      stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + .25,
+                   a: Math.random() * .6 + .25, t: Math.random() * 6.28, s: Math.random() * 1.4 + .4 });
+    }
+  }
+
+  function spawn() {
+    var angle = .18 + Math.random() * .22;
+    var speed = (.35 + Math.random() * .4) * Math.max(W, 600);
+    meteors.push({ x: Math.random() * W * .8 - W * .1, y: Math.random() * H * .5,
+                   vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                   len: .07 + Math.random() * .08, life: 0, max: 1.6 + Math.random() * .8 });
+  }
+
+  var last = performance.now(), nextMeteor = 0;
+  function frame(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    ctx.clearRect(0, 0, W, H);
+
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var tw = reduce ? 1 : .65 + .35 * Math.sin(now / 1000 * s.s + s.t);
+      ctx.globalAlpha = s.a * tw;
+      ctx.fillStyle = "#dfe8ff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+    }
+
+    if (!reduce) {
+      nextMeteor -= dt;
+      if (nextMeteor <= 0 && meteors.length < 6) { spawn(); nextMeteor = .5 + Math.random() * 1.6; }
+      for (var j = meteors.length - 1; j >= 0; j--) {
+        var m = meteors[j];
+        m.life += dt; m.x += m.vx * dt; m.y += m.vy * dt;
+        var fade = Math.min(1, m.life / .2) * Math.max(0, 1 - Math.max(0, m.life - (m.max - .6)) / .6);
+        var tx = m.x - m.vx * m.len, ty = m.y - m.vy * m.len, mx = (tx + m.x) / 2, my = (ty + m.y) / 2;
+        var g = ctx.createLinearGradient(tx, ty, m.x, m.y);
+        g.addColorStop(0, "rgba(200,215,255,0)");
+        g.addColorStop(.5, "rgba(200,215,255," + (.3 * fade) + ")");
+        g.addColorStop(1, "rgba(235,245,255," + fade + ")");
+        ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(m.x, m.y); ctx.stroke();
+        ctx.fillStyle = "rgba(240,248,255," + fade + ")";
+        ctx.beginPath(); ctx.arc(m.x, m.y, 1.6, 0, 6.2832); ctx.fill();
+        if (m.life > m.max || m.x > W + 200 || m.y > H + 200) meteors.splice(j, 1);
+      }
+      requestAnimationFrame(frame);
+    }
+  }
+
+  resize();
+  window.addEventListener("resize", function () { resize(); if (reduce) frame(performance.now()); });
+  if (reduce) frame(performance.now()); else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
